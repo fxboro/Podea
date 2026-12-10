@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View } from '../types';
 import RoleSelector from '../components/app/RoleSelector';
 import AdminDashboard from '../components/app/admin/AdminDashboard';
@@ -25,6 +25,21 @@ const DemoApp: React.FC<DemoAppProps> = ({ initialView, setView }) => {
     const [currentView, setCurrentView] = useState<View>(initialView);
     const [allClients, setAllClients] = useState<Client[]>(initialClients);
     const [selectedClient, setSelectedClient] = useState<Client | null>(initialClients[0]);
+
+    useEffect(() => {
+        const titles: Record<string, string> = {
+            roleSelector: `${t({ de: 'Arbeitsbereich wählen', en: 'Choose Workspace' })} | Podea`,
+            login: `${t({ de: 'Mitarbeiter Login', en: 'Staff Login' })} | Podea`,
+            adminDashboard: `${t({ de: 'Studio Admin Dashboard', en: 'Studio Admin Dashboard' })} | Podea`,
+            adminSettings: `${t({ de: 'Studio Einstellungen', en: 'Studio Settings' })} | Podea`,
+            practitionerArrivals: `${t({ de: 'Meine Ankünfte', en: 'My Arrivals' })} | Podea`,
+            practitionerClient: `${selectedClient?.name || t({ de: 'Behandlung', en: 'Treatment' })} | Podea`,
+            tabletCheckin: `${t({ de: 'Selbst-Check-in Kiosk', en: 'Self Check-in Kiosk' })} | Podea`,
+        };
+        if (titles[currentView]) {
+            document.title = titles[currentView];
+        }
+    }, [currentView, selectedClient, t]);
 
     const handleSelectClient = (client: Client) => {
         setSelectedClient(client);
@@ -110,7 +125,7 @@ const DemoApp: React.FC<DemoAppProps> = ({ initialView, setView }) => {
     };
 
     return (
-        <div className={`min-h-screen bg-p-background font-sans text-p-text overflow-x-hidden ${
+        <div className={`min-h-[100dvh] bg-p-background font-sans text-p-text overflow-x-hidden ${
             currentView !== 'roleSelector' && currentView !== 'tabletCheckin' && currentView !== 'login' ? 'pb-20 md:pb-0' : ''
         }`}>
            <AnimatePresence mode="wait">

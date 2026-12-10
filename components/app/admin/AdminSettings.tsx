@@ -307,7 +307,7 @@ const AdminSettings: React.FC<{ setView: (view: View) => void }> = ({ setView })
                 role={t({ de: 'Studio Admin', en: 'Studio Admin' })} 
                 setView={setView} 
             />
-            <main className="max-w-7xl mx-auto p-3.5 sm:p-6 md:p-10">
+            <main id="main-content" className="max-w-7xl mx-auto p-3.5 sm:p-6 md:p-10">
                 <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6 sm:mb-8">
                     <button 
                         onClick={() => setView('adminDashboard')} 

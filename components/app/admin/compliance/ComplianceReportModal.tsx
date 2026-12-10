@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useId } from 'react';
 import { Client } from '../../../../types';
 import { compileComplianceReport, ComplianceSummaryReport } from '../../../../data/complianceData';
 import { D3DailyCheckinTrends } from './D3DailyCheckinTrends';
 import { D3MedicalFlagDistribution } from './D3MedicalFlagDistribution';
 import { useLanguage } from '../../../../context/LanguageContext';
+import ModalDialog from '../../../ui/ModalDialog';
 import { 
     XMarkIcon, 
     PrinterIcon, 
@@ -32,6 +33,10 @@ export const ComplianceReportModal: React.FC<ComplianceReportModalProps> = ({ is
     const [selectedPractitioner, setSelectedPractitioner] = useState<string>('all');
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [statusFilter, setStatusFilter] = useState<'all' | 'verified' | 'action_required'>('all');
+    const titleId = useId();
+    const practitionerFilterId = useId();
+    const auditSearchId = useId();
+    const auditStatusId = useId();
 
     // Compile report data dynamically based on live clients & filters
     const report: ComplianceSummaryReport = useMemo(() => {
@@ -50,28 +55,32 @@ export const ComplianceReportModal: React.FC<ComplianceReportModalProps> = ({ is
         });
     }, [report.auditRecords, searchQuery, statusFilter]);
 
-    if (!isOpen) return null;
-
     const handlePrint = () => {
         window.print();
     };
 
     return (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex justify-center p-2 sm:p-4 md:p-6 animate-fade-in print:p-0 print:bg-white print:static print:overflow-visible">
+        <ModalDialog
+            isOpen={isOpen}
+            onClose={onClose}
+            labelledBy={titleId}
+            maxWidthClass="max-w-6xl"
+            className="print:p-0 print:bg-white print:static"
+        >
             {/* Modal Container */}
-            <div className="bg-white rounded-3xl shadow-2xl border border-p-stone w-full max-w-6xl my-auto flex flex-col max-h-[94vh] print:max-h-none print:shadow-none print:border-none print:rounded-none overflow-hidden">
+            <div className="bg-white rounded-3xl shadow-elevated border border-p-stone w-full flex flex-col max-h-[92dvh] print:max-h-none print:shadow-none print:border-none print:rounded-none overflow-hidden">
                 
                 {/* Header Bar */}
                 <div className="px-6 py-5 border-b border-p-stone/70 bg-p-background flex flex-col md:flex-row md:items-center justify-between gap-4 flex-shrink-0 print:border-b-2 print:border-p-primary">
                     <div className="flex items-center gap-3.5">
                         <div className="p-3 rounded-2xl bg-p-accent/15 text-p-primary border border-p-accent/30 flex-shrink-0 print:hidden">
-                            <ShieldCheckIcon className="w-6 h-6 text-p-accent" />
+                            <ShieldCheckIcon className="w-6 h-6 text-p-accent" aria-hidden="true" />
                         </div>
                         <div>
                             <div className="flex flex-wrap items-center gap-2.5">
-                                <h2 className="text-xl sm:text-2xl font-serif font-bold text-p-primary">
+                                <h1 id={titleId} className="text-xl sm:text-2xl font-serif font-bold text-p-primary">
                                     {t({ de: 'Podea Compliance- & Sicherheitsbericht', en: 'Podea Compliance & Safety Report' })}
-                                </h2>
+                                </h1>
                                 <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-p-success/15 text-p-success border border-p-success/30">
                                     {t({ de: 'DSGVO Art. 9 & ISO-Auditiert', en: 'GDPR Art. 9 & ISO-Audited' })}
                                 </span>
@@ -85,19 +94,22 @@ export const ComplianceReportModal: React.FC<ComplianceReportModalProps> = ({ is
                     {/* Quick Action Controls */}
                     <div className="flex items-center gap-2.5 self-end md:self-center print:hidden">
                         <button
+                            type="button"
                             onClick={handlePrint}
-                            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-p-stone hover:border-p-primary/40 hover:bg-p-surface text-p-primary text-xs font-semibold shadow-sm transition-all"
+                            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-p-stone hover:border-p-primary/40 hover:bg-p-surface text-p-primary text-xs font-semibold shadow-xs transition-all min-h-[38px]"
                             title={t({ de: 'Bericht drucken oder als PDF speichern', en: 'Print report or save as PDF' })}
                         >
-                            <PrinterIcon className="w-4 h-4 text-p-accent" />
+                            <PrinterIcon className="w-4 h-4 text-p-accent" aria-hidden="true" />
                             <span>{t({ de: 'Drucken / PDF', en: 'Print / PDF' })}</span>
                         </button>
                         <button
+                            type="button"
                             onClick={onClose}
-                            className="p-2 rounded-xl text-p-text/50 hover:text-p-primary hover:bg-p-stone/40 transition-colors"
+                            className="p-2 rounded-xl text-p-text/60 hover:text-p-primary hover:bg-p-stone/40 transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
+                            aria-label={t({ de: 'Schließen', en: 'Close' })}
                             title={t({ de: 'Schließen', en: 'Close' })}
                         >
-                            <XMarkIcon className="w-6 h-6" />
+                            <XMarkIcon className="w-5 h-5" />
                         </button>
                     </div>
                 </div>
@@ -139,11 +151,13 @@ export const ComplianceReportModal: React.FC<ComplianceReportModalProps> = ({ is
                         <div className="h-4 w-px bg-p-stone/80 mx-1 hidden sm:block" />
 
                         <div className="flex items-center gap-1.5">
-                            <span className="text-p-text/70">{t({ de: 'Behandler:', en: 'Practitioner:' })}</span>
+                            <label htmlFor={practitionerFilterId} className="text-p-text/70">{t({ de: 'Behandler:', en: 'Practitioner:' })}</label>
                             <select
+                                id={practitionerFilterId}
+                                name="practitionerFilter"
                                 value={selectedPractitioner}
                                 onChange={(e) => setSelectedPractitioner(e.target.value)}
-                                className="bg-white border border-p-stone rounded-lg px-2.5 py-1 text-xs text-p-primary font-medium focus:outline-hidden focus:border-p-accent"
+                                className="bg-white border border-p-stone rounded-lg px-2.5 py-1 text-xs text-p-primary font-medium"
                             >
                                 <option value="all">{t({ de: 'Alle Behandler', en: 'All Practitioners' })}</option>
                                 <option value="Sabine Weber">Sabine Weber</option>
@@ -331,26 +345,38 @@ export const ComplianceReportModal: React.FC<ComplianceReportModalProps> = ({ is
 
                             {/* Table search & status filter */}
                             <div className="flex flex-wrap items-center gap-2.5 print:hidden">
-                                <div className="relative">
-                                    <MagnifyingGlassIcon className="w-4 h-4 text-p-text/40 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                <search className="relative">
+                                    <label htmlFor={auditSearchId} className="visually-hidden">
+                                        {t({ de: 'Audit-Protokoll durchsuchen', en: 'Search audit protocol' })}
+                                    </label>
+                                    <MagnifyingGlassIcon className="w-4 h-4 text-p-text/45 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                                     <input
-                                        type="text"
+                                        id={auditSearchId}
+                                        name="auditSearch"
+                                        type="search"
                                         placeholder={t({ de: "Klient / Diagnose suchen...", en: "Search client / flag..." })}
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-p-stone text-xs text-p-primary focus:outline-hidden focus:border-p-accent w-48 sm:w-56"
+                                        className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-p-stone text-xs text-p-primary w-48 sm:w-56"
                                     />
-                                </div>
+                                </search>
 
-                                <select
-                                    value={statusFilter}
-                                    onChange={(e: any) => setStatusFilter(e.target.value)}
-                                    className="bg-white border border-p-stone rounded-xl px-2.5 py-1.5 text-xs text-p-primary font-medium focus:outline-hidden"
-                                >
+                                <div>
+                                    <label htmlFor={auditStatusId} className="visually-hidden">
+                                        {t({ de: 'Audit-Status filtern', en: 'Filter audit status' })}
+                                    </label>
+                                    <select
+                                        id={auditStatusId}
+                                        name="auditStatusFilter"
+                                        value={statusFilter}
+                                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value as 'all' | 'verified' | 'action_required')}
+                                        className="bg-white border border-p-stone rounded-xl px-2.5 py-1.5 text-xs text-p-primary font-medium"
+                                    >
                                     <option value="all">{t({ de: 'Alle Status', en: 'All Statuses' })}</option>
                                     <option value="verified">{t({ de: 'Nur Verifiziert', en: 'Verified Only' })}</option>
                                     <option value="action_required">{t({ de: 'Aktion erforderlich', en: 'Action Required' })}</option>
-                                </select>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -581,15 +607,17 @@ export const ComplianceReportModal: React.FC<ComplianceReportModalProps> = ({ is
                     </span>
                     <div className="flex items-center gap-3">
                         <button
+                            type="button"
                             onClick={handlePrint}
-                            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-p-primary text-white hover:bg-p-primary/90 text-xs font-semibold shadow-sm transition-all"
+                            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-p-primary text-white hover:bg-p-primary/90 text-xs font-semibold shadow-xs transition-all min-h-[38px]"
                         >
-                            <PrinterIcon className="w-4 h-4 text-p-accent" />
+                            <PrinterIcon className="w-4 h-4 text-p-accent" aria-hidden="true" />
                             <span>{t({ de: 'Bericht drucken / Exportieren', en: 'Print / Export Report' })}</span>
                         </button>
                         <button
+                            type="button"
                             onClick={onClose}
-                            className="px-4 py-2 rounded-xl bg-white border border-p-stone text-p-primary hover:bg-p-stone/20 text-xs font-semibold transition-all"
+                            className="px-4 py-2 rounded-xl bg-white border border-p-stone text-p-primary hover:bg-p-stone/20 text-xs font-semibold transition-all min-h-[38px]"
                         >
                             {t({ de: 'Schließen', en: 'Close' })}
                         </button>
@@ -597,6 +625,6 @@ export const ComplianceReportModal: React.FC<ComplianceReportModalProps> = ({ is
                 </div>
 
             </div>
-        </div>
+        </ModalDialog>
     );
 };

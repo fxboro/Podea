@@ -56,7 +56,7 @@ export const PWAInstallBanner: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-2 flex-shrink-0">
-                    <PWAInstallButton variant="header" className="!bg-p-accent !text-p-primary !border-none font-semibold hover:!bg-p-accent/90" />
+                    <PWAInstallButton variant="header" iconClassName="!text-p-primary" className="!bg-p-accent !text-p-primary !border-none font-semibold hover:!bg-p-accent/90" />
                     <button
                         onClick={handleDismiss}
                         className="text-p-surface/60 hover:text-p-surface p-1.5 rounded-lg hover:bg-white/10 transition text-xs flex items-center"

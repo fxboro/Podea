@@ -1,11 +1,37 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+function getGeminiClient(): GoogleGenAI | null {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === 'undefined') {
+        return null;
+    }
+    return new GoogleGenAI({ apiKey });
+}
+
+function extractFallbackFlags(combinedNotes: string): string[] {
+    const lower = combinedNotes.toLowerCase();
+    const fallbackFlags: string[] = [];
+    if (lower.includes('diabetes')) fallbackFlags.push('Diabetes');
+    if (lower.includes('blutverdünner') || lower.includes('blood thinner') || lower.includes('marcumar')) {
+        fallbackFlags.push('Blutverdünner');
+    }
+    if (lower.includes('schwanger') || lower.includes('pregnan')) fallbackFlags.push('Schwangerschaft');
+    if (lower.includes('allergie') || lower.includes('allerg')) fallbackFlags.push('Allergie gemeldet');
+
+    return fallbackFlags.length > 0
+        ? fallbackFlags
+        : ['Medizinische Änderung gemeldet (Details siehe Notizen)'];
+}
 
 export async function analyzeHealthNotes(notes: string[]): Promise<string[]> {
     if (!notes || notes.length === 0) return [];
 
     const combinedNotes = notes.join('\n');
+    const ai = getGeminiClient();
+
+    if (!ai) {
+        return extractFallbackFlags(combinedNotes);
+    }
 
     try {
         const response = await ai.models.generateContent({
@@ -34,14 +60,7 @@ ${combinedNotes}`,
         }
         return [];
     } catch (error) {
-        console.error("Error analyzing health notes with Gemini:", error);
-        // Fallback to basic keyword matching if API fails
-        const fallbackFlags: string[] = [];
-        if (combinedNotes.toLowerCase().includes('diabetes')) fallbackFlags.push('Diabetes');
-        if (combinedNotes.toLowerCase().includes('blutverdünner')) fallbackFlags.push('Blutverdünner');
-        if (combinedNotes.toLowerCase().includes('schwanger')) fallbackFlags.push('Schwangerschaft');
-        if (combinedNotes.toLowerCase().includes('allergie')) fallbackFlags.push('Allergie gemeldet');
-        
-        return fallbackFlags.length > 0 ? fallbackFlags : ['Medizinische Änderung gemeldet (Details siehe Notizen)'];
+        console.warn("Falling back to local clinical keyword matching:", error);
+        return extractFallbackFlags(combinedNotes);
     }
 }

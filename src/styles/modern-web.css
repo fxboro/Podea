@@ -1,0 +1,325 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Podea Modern Web Foundation
+   Built with progressive enhancement, native top-layer dialogs,
+   scroll-driven animations, WCAG focus/touch targets, and DIN A4 print.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  accent-color: #1F2A37;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background-color: #F4EFEA;
+  color: #4B5563;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Global accessible focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2.5px solid #1F2A37;
+  outline-offset: 3px;
+}
+
+/* Canonical visually-hidden utility (keeps focusable skip links visible when focused) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1.125rem;
+  border-radius: 9999px;
+  background-color: #1F2A37;
+  color: #FCFAF8;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -5px rgba(31, 42, 55, 0.35);
+  outline: 2.5px solid #C7A75D;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Native Modal <dialog> Top-Layer, Scroll Containment & Transitions
+   ========================================================================== */
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.25s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:where(dialog.podea-dialog) {
+  width: calc(100% - 1.5rem);
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+dialog.podea-dialog {
+  opacity: 0;
+  margin: auto;
+  border: none;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.25s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.podea-dialog {
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+:is(dialog.podea-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.podea-dialog[open]):where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+}
+
+dialog.podea-dialog[open] {
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.podea-dialog[open] {
+    @starting-style {
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+}
+
+:is(dialog.podea-dialog[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(5px);
+}
+
+dialog.podea-dialog[open]::backdrop {
+  @starting-style {
+    background-color: rgb(15 23 42 / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.podea-dialog,
+  dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* ==========================================================================
+   CSS Scroll-Driven Animations (Progressive Enhancement)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes scroll-progress-scale {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-bar {
+      transform-origin: left center;
+      animation: scroll-progress-scale auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0% 100%;
+    }
+
+    @keyframes header-elevate {
+      from {
+        background-color: rgba(244, 239, 234, 0.72);
+        box-shadow: 0 0 0 0 rgba(31, 42, 55, 0);
+      }
+      to {
+        background-color: rgba(252, 250, 248, 0.94);
+        box-shadow: 0 8px 30px -10px rgba(31, 42, 55, 0.12);
+      }
+    }
+
+    .header-scroll-elevate {
+      animation: header-elevate auto linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 120px;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes reveal-up {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-on-scroll {
+      animation: reveal-up auto cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* ==========================================================================
+   Deferred Form Validation (:user-invalid / :user-valid) & Touch Ergonomics
+   ========================================================================== */
+
+:is(input, select, textarea):user-invalid {
+  border-color: #BE5A5A;
+  background-color: rgb(190 90 90 / 0.05);
+}
+
+:is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):user-valid {
+  border-color: rgb(74 108 92 / 0.55);
+}
+
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* ==========================================================================
+   Container Queries, Snap Rows & Atmospheric Patterns
+   ========================================================================== */
+
+.cq-card {
+  container-type: inline-size;
+}
+
+.snap-row {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.snap-row > * {
+  scroll-snap-align: start;
+}
+
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(31, 42, 55, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 42, 55, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.pb-safe {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================================
+   DIN A4 Fiscal & Compliance Print Stylesheet
+   ========================================================================== */
+
+@media print {
+  .print\:hidden,
+  .no-print,
+  header,
+  nav,
+  button,
+  .mobile-bottom-nav,
+  .skip-link {
+    display: none !important;
+  }
+
+  .print\:block {
+    display: block !important;
+  }
+
+  dialog.podea-dialog[open] {
+    position: static !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  dialog.podea-dialog[open]::backdrop {
+    display: none !important;
+  }
+
+  body,
+  html,
+  #root {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 12mm 15mm 15mm 15mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .page-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

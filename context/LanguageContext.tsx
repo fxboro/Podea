@@ -1,5 +1,5 @@
 
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { Language, Translations } from '../types';
 
 interface LanguageContextType {
@@ -25,6 +25,12 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         return 'de';
     });
 
+    useEffect(() => {
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.lang = language;
+        }
+    }, [language]);
+
     const setLanguage = (lang: Language) => {
         setLanguageState(lang);
         try {
@@ -33,9 +39,6 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
             }
         } catch {
             // Ignore
-        }
-        if (typeof document !== 'undefined' && document.documentElement) {
-            document.documentElement.lang = lang;
         }
     };
 

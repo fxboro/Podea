@@ -1021,7 +1021,7 @@ const ClientDetailView: React.FC<{ setView: (view: View) => void; client: Client
         <>
         <div className="min-h-screen bg-p-background pb-28 md:pb-12 print:hidden">
             <AppHeader title={client.name} role={t({ de: 'Behandler/in: Sabine Weber', en: 'Practitioner: Sabine Weber' })} setView={setView} />
-            <main className="max-w-7xl mx-auto p-3.5 sm:p-6 md:p-10 space-y-5 sm:space-y-6">
+            <main id="main-content" className="max-w-7xl mx-auto p-3.5 sm:p-6 md:p-10 space-y-5 sm:space-y-6">
                 
                 {/* Header Back & Action Row */}
                 <div className="flex items-center justify-between gap-3 border-b border-p-stone/60 pb-4">

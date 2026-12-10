@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { usePWAInstall } from './usePWAInstall';
 import { useLanguage } from '../../context/LanguageContext';
+import ModalDialog from '../ui/ModalDialog';
 import { ArrowDownTrayIcon, ShareIcon, PlusCircleIcon, XMarkIcon, DevicePhoneMobileIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
 interface PWAInstallButtonProps {
     variant?: 'header' | 'hero' | 'floating' | 'card';
     className?: string;
+    iconClassName?: string;
 }
 
 const translations = {
@@ -22,13 +24,13 @@ const translations = {
     desktopStep1: { de: "Klicken Sie in Ihrer Browser-Adressleiste auf das Installationssymbol (oder im Browsermenü auf 'Podea installieren').", en: "Click the Install icon in your browser address bar (or 'Install Podea' from the menu)." },
 };
 
-export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'header', className = '' }) => {
+export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'header', className = '', iconClassName = 'text-p-accent' }) => {
     const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
     const [showGuide, setShowGuide] = useState(false);
     const [justInstalled, setJustInstalled] = useState(false);
     const { t } = useLanguage();
+    const titleId = useId();
 
-    // If running in standalone mode (already installed), hide unless asked
     if (isInstalled) {
         return null;
     }
@@ -40,16 +42,14 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
                 setJustInstalled(true);
             }
         } else {
-            // If deferred prompt is not natively available (e.g. iOS Safari, or desktop preview), show guided modal
             setShowGuide(true);
         }
     };
 
-    // Render depending on variant
     const renderButtonContent = () => {
         if (justInstalled) {
             return (
-                <span className="flex items-center gap-1.5 text-p-success">
+                <span className="flex items-center gap-1.5 text-p-success text-xs font-medium">
                     <CheckCircleIcon className="w-4 h-4" />
                     <span>{t(translations.installed)}</span>
                 </span>
@@ -59,8 +59,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
         if (variant === 'hero') {
             return (
                 <button
+                    type="button"
                     onClick={handleInstallClick}
-                    className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-p-primary text-p-surface hover:bg-p-primary/90 active:scale-95 transition-all shadow-md font-medium text-sm border border-p-accent/40 ${className}`}
+                    className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/85 text-p-primary hover:bg-white active:scale-[0.98] transition-all shadow-xs font-medium text-sm border border-p-stone min-h-[48px] ${className}`}
                 >
                     <ArrowDownTrayIcon className="w-4 h-4 text-p-accent" />
                     <span>{t(translations.installApp)}</span>
@@ -71,8 +72,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
         if (variant === 'card') {
             return (
                 <button
+                    type="button"
                     onClick={handleInstallClick}
-                    className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-p-surface border border-p-accent/40 text-p-primary hover:bg-white text-xs font-medium uppercase tracking-wider shadow-sm transition active:scale-98 ${className}`}
+                    className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-p-surface border border-p-accent/40 text-p-primary hover:bg-white text-xs font-medium uppercase tracking-wider shadow-xs transition active:scale-[0.98] min-h-[40px] ${className}`}
                 >
                     <ArrowDownTrayIcon className="w-4 h-4 text-p-accent" />
                     <span>{t(translations.installApp)}</span>
@@ -80,15 +82,15 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
             );
         }
 
-        // Header variant (default)
         return (
             <button
+                type="button"
                 onClick={handleInstallClick}
                 title={t(translations.installApp)}
                 aria-label={t(translations.installApp)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border border-p-accent/40 bg-p-surface/90 hover:bg-p-accent/15 text-p-primary shadow-sm active:scale-95 ${className}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 border border-p-stone/80 bg-white/90 hover:bg-white hover:border-p-accent/60 text-p-primary shadow-xs active:scale-[0.98] min-h-[38px] ${className}`}
             >
-                <ArrowDownTrayIcon className="w-3.5 h-3.5 text-p-accent animate-pulse" />
+                <ArrowDownTrayIcon className={`w-3.5 h-3.5 ${iconClassName}`} aria-hidden="true" />
                 <span className="hidden sm:inline font-sans">{t(translations.installApp)}</span>
                 <span className="sm:hidden font-sans">{t(translations.installShort)}</span>
             </button>
@@ -99,86 +101,83 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
         <>
             {renderButtonContent()}
 
-            {/* Guide Modal for iOS or manual install */}
-            {showGuide && (
-                <div 
-                    role="dialog"
-                    aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in print:hidden no-print"
-                    onClick={() => setShowGuide(false)}
-                >
-                    <div 
-                        className="w-full max-w-md rounded-2xl bg-p-surface p-6 shadow-2xl border border-p-accent/30 text-p-primary relative overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {/* Decorative Top Accent */}
-                        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-p-primary via-p-accent to-p-primary" />
-                        
-                        <div className="flex justify-between items-start mb-4 pt-1">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-p-primary/10 flex items-center justify-center text-p-primary border border-p-accent/20">
-                                    <DevicePhoneMobileIcon className="w-5 h-5 text-p-accent" />
-                                </div>
-                                <div>
-                                    <h3 className="font-serif text-lg font-bold text-p-primary">
-                                        {isIOS ? t(translations.iosInstallTitle) : t(translations.desktopNoticeTitle)}
-                                    </h3>
-                                    <p className="text-xs text-p-text/70 mt-0.5">Podea PWA (Progressive Web App)</p>
-                                </div>
-                            </div>
-                            <button
-                                onClick={() => setShowGuide(false)}
-                                className="p-1 rounded-lg text-p-text/60 hover:text-p-primary hover:bg-p-stone/40 transition"
-                                aria-label="Close"
-                            >
-                                <XMarkIcon className="w-5 h-5" />
-                            </button>
-                        </div>
+            <ModalDialog
+                isOpen={showGuide}
+                onClose={() => setShowGuide(false)}
+                labelledBy={titleId}
+                maxWidthClass="max-w-md"
+                className="print:hidden no-print"
+            >
+                <div className="w-full rounded-2xl bg-p-surface p-6 shadow-elevated border border-p-accent/30 text-p-primary relative overflow-hidden">
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-p-primary via-p-accent to-p-primary" />
 
-                        {isIOS ? (
-                            <div className="space-y-3.5 text-xs text-p-text my-5 bg-p-background/60 p-4 rounded-xl border border-p-stone">
-                                <div className="flex items-start gap-3">
-                                    <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">1</span>
-                                    <p className="leading-relaxed">
-                                        {t(translations.iosInstallStep1)} <ShareIcon className="w-4 h-4 inline-block text-blue-600 align-text-bottom mx-1" />
-                                    </p>
-                                </div>
-                                <div className="flex items-start gap-3">
-                                    <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">2</span>
-                                    <p className="leading-relaxed">
-                                        {t(translations.iosInstallStep2)} <PlusCircleIcon className="w-4 h-4 inline-block text-p-primary align-text-bottom mx-1" />
-                                    </p>
-                                </div>
-                                <div className="flex items-start gap-3">
-                                    <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">3</span>
-                                    <p className="leading-relaxed">
-                                        {t(translations.iosInstallStep3)}
-                                    </p>
-                                </div>
+                    <div className="flex justify-between items-start mb-4 pt-1">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-p-primary/10 flex items-center justify-center text-p-primary border border-p-accent/20">
+                                <DevicePhoneMobileIcon className="w-5 h-5 text-p-accent" />
                             </div>
-                        ) : (
-                            <div className="space-y-3 text-xs text-p-text my-5 bg-p-background/60 p-4 rounded-xl border border-p-stone">
-                                <p className="leading-relaxed text-p-text/80">{t(translations.desktopNoticeDesc)}</p>
-                                <div className="flex items-start gap-3 pt-1">
-                                    <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">✓</span>
-                                    <p className="leading-relaxed font-medium text-p-primary">
-                                        {t(translations.desktopStep1)}
-                                    </p>
-                                </div>
+                            <div>
+                                <h1 id={titleId} className="font-serif text-lg font-bold text-p-primary">
+                                    {isIOS ? t(translations.iosInstallTitle) : t(translations.desktopNoticeTitle)}
+                                </h1>
+                                <p className="text-xs text-p-text/70 mt-0.5">Podea PWA (Progressive Web App)</p>
                             </div>
-                        )}
-
-                        <div className="flex justify-end gap-2 pt-2">
-                            <button
-                                onClick={() => setShowGuide(false)}
-                                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-p-primary text-p-surface text-xs font-medium hover:bg-p-primary/90 transition shadow active:scale-95"
-                            >
-                                {t(translations.close)}
-                            </button>
                         </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowGuide(false)}
+                            className="p-1.5 rounded-lg text-p-text/60 hover:text-p-primary hover:bg-p-stone/40 transition min-w-[36px] min-h-[36px] flex items-center justify-center"
+                            aria-label={t({ de: "Schließen", en: "Close" })}
+                        >
+                            <XMarkIcon className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    {isIOS ? (
+                        <div className="space-y-3.5 text-xs text-p-text my-5 bg-p-background/60 p-4 rounded-xl border border-p-stone">
+                            <div className="flex items-start gap-3">
+                                <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">1</span>
+                                <p className="leading-relaxed">
+                                    {t(translations.iosInstallStep1)} <ShareIcon className="w-4 h-4 inline-block text-blue-600 align-text-bottom mx-1" aria-hidden="true" />
+                                </p>
+                            </div>
+                            <div className="flex items-start gap-3">
+                                <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">2</span>
+                                <p className="leading-relaxed">
+                                    {t(translations.iosInstallStep2)} <PlusCircleIcon className="w-4 h-4 inline-block text-p-primary align-text-bottom mx-1" aria-hidden="true" />
+                                </p>
+                            </div>
+                            <div className="flex items-start gap-3">
+                                <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5">3</span>
+                                <p className="leading-relaxed">
+                                    {t(translations.iosInstallStep3)}
+                                </p>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="space-y-3 text-xs text-p-text my-5 bg-p-background/60 p-4 rounded-xl border border-p-stone">
+                            <p className="leading-relaxed text-p-text/80">{t(translations.desktopNoticeDesc)}</p>
+                            <div className="flex items-start gap-3 pt-1">
+                                <span className="w-5 h-5 rounded-full bg-p-accent/20 text-p-primary font-bold flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5" aria-hidden="true">✓</span>
+                                <p className="leading-relaxed font-medium text-p-primary">
+                                    {t(translations.desktopStep1)}
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex justify-end gap-2 pt-2">
+                        <button
+                            type="button"
+                            autoFocus
+                            onClick={() => setShowGuide(false)}
+                            className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-p-primary text-p-surface text-xs font-medium hover:bg-p-primary/90 transition shadow-xs active:scale-[0.98] min-h-[42px]"
+                        >
+                            {t(translations.close)}
+                        </button>
                     </div>
                 </div>
-            )}
+            </ModalDialog>
         </>
     );
 };

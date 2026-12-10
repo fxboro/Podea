@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useId } from 'react';
 import Card from '../../ui/Card';
 import AppHeader from '../AppHeader';
 import { View, Client } from '../../../types';
@@ -19,14 +19,11 @@ import {
     DocumentChartBarIcon,
     UserGroupIcon,
     MagnifyingGlassIcon,
-    FunnelIcon,
-    ClockIcon,
     CalendarDaysIcon,
-    ReceiptPercentIcon,
     ExclamationTriangleIcon,
     ChevronRightIcon,
-    QueueListIcon,
-    ArrowPathIcon
+    UserIcon,
+    MapPinIcon
 } from '@heroicons/react/24/outline';
 import { ComplianceReportModal } from './compliance/ComplianceReportModal';
 import { AdminUserManagement } from './AdminUserManagement';
@@ -151,42 +148,42 @@ const StatCard: React.FC<{
     subtitle?: string;
     onClick?: () => void;
 }> = ({ title, value, icon, trend, trendPositive = true, subtitle, onClick }) => {
-    const cardContent = (
-        <Card className={`flex items-center justify-between gap-3 p-4 sm:p-5 h-full transition-all ${
-            onClick ? 'cursor-pointer hover:border-p-accent/60 hover:shadow-md active:scale-[0.99]' : ''
-        }`}>
-            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                <div className="p-2.5 sm:p-3 rounded-xl bg-p-background border border-p-stone/60 text-p-primary flex-shrink-0">
+    return (
+        <Card
+            variant="elevated"
+            onClick={onClick}
+            className="cq-card flex flex-col justify-between gap-3 p-4 sm:p-5 h-full"
+        >
+            <div className="flex items-center justify-between gap-2 w-full">
+                <div className="p-2.5 rounded-xl bg-p-background border border-p-stone/70 text-p-primary flex-shrink-0">
                     {icon}
                 </div>
-                <div className="min-w-0">
-                    <p className="text-[11px] uppercase tracking-wider text-p-text/60 mb-0.5 truncate font-medium">
-                        {title}
-                    </p>
-                    <p className="text-xl sm:text-2xl font-serif font-bold text-p-primary truncate font-mono tabular-nums">
-                        {value}
-                    </p>
-                    {subtitle && (
-                        <p className="text-[11px] text-p-text/50 truncate mt-0.5">
-                            {subtitle}
-                        </p>
-                    )}
-                </div>
+                {trend && (
+                    <div className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold flex-shrink-0 border ${
+                        trendPositive 
+                            ? 'bg-p-success/10 text-p-success border-p-success/20' 
+                            : 'bg-p-warning/10 text-p-warning border-p-warning/20'
+                    }`}>
+                        <ArrowTrendingUpIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span className="font-mono tabular-nums">{trend}</span>
+                    </div>
+                )}
             </div>
-            {trend && (
-                <div className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] sm:text-xs font-semibold flex-shrink-0 border ${
-                    trendPositive 
-                        ? 'bg-p-success/10 text-p-success border-p-success/20' 
-                        : 'bg-p-warning/10 text-p-warning border-p-warning/20'
-                }`}>
-                    <ArrowTrendingUpIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                    <span className="font-mono tabular-nums">{trend}</span>
-                </div>
-            )}
+            <div className="min-w-0 w-full">
+                <p className="text-[11px] uppercase tracking-wider text-p-text/65 mb-1 font-semibold">
+                    {title}
+                </p>
+                <p className="text-2xl sm:text-[26px] font-serif font-bold text-p-primary font-mono tabular-nums leading-tight">
+                    {value}
+                </p>
+                {subtitle && (
+                    <p className="text-xs text-p-text/65 mt-1 truncate">
+                        {subtitle}
+                    </p>
+                )}
+            </div>
         </Card>
     );
-
-    return onClick ? <div onClick={onClick} className="h-full">{cardContent}</div> : cardContent;
 };
 
 const AdminDashboard: React.FC<{ 
@@ -229,6 +226,18 @@ const AdminDashboard: React.FC<{
     const [activeToast, setActiveToast] = useState<CheckinNotification | null>(null);
     const [isNotifMenuOpen, setIsNotifMenuOpen] = useState(false);
     const prevClientsRef = useRef<Client[]>(clients);
+    const appointmentSearchId = useId();
+
+    useEffect(() => {
+        if (!isNotifMenuOpen) return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setIsNotifMenuOpen(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isNotifMenuOpen]);
 
     // Mock Recent Invoices for Secondary Data Table
     const recentInvoices: RecentInvoice[] = [
@@ -402,11 +411,15 @@ const AdminDashboard: React.FC<{
     const NotificationBell = (
         <div className="relative">
             <button
+                type="button"
+                aria-expanded={isNotifMenuOpen}
+                aria-haspopup="true"
+                aria-label={t({ de: 'Tablet Check-in Benachrichtigungen', en: 'Tablet Check-in Notifications' })}
                 onClick={() => setIsNotifMenuOpen(!isNotifMenuOpen)}
-                className="relative p-2 rounded-xl border border-p-stone/70 bg-white/80 hover:bg-white text-p-text hover:text-p-primary transition-all shadow-xs flex items-center justify-center min-w-[38px] min-h-[38px]"
+                className="relative p-2 rounded-xl border border-p-stone/70 bg-white/90 hover:bg-white text-p-text hover:text-p-primary transition-all shadow-xs flex items-center justify-center min-w-[38px] min-h-[38px]"
                 title={t({ de: 'Tablet Check-in Benachrichtigungen', en: 'Tablet Check-in Notifications' })}
             >
-                <BellIcon className="w-5 h-5" />
+                <BellIcon className="w-5 h-5" aria-hidden="true" />
                 {unreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 flex h-4 w-4">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-p-warning opacity-75"></span>
@@ -582,7 +595,7 @@ const AdminDashboard: React.FC<{
             </AnimatePresence>
 
             {/* Flexible Responsive Layout Container */}
-            <main className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
+            <main id="main-content" className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
                 
                 {/* 1. Flexible KPI Metrics Grid (1 col on mobile -> 2 on tablet -> 4 on desktop) */}
                 <section aria-label="Key Performance Indicators">
@@ -701,11 +714,11 @@ const AdminDashboard: React.FC<{
 
                         {/* Chart Container */}
                         <div className="h-60 sm:h-72 w-full">
-                            <ResponsiveContainer width="100%" height="100%">
+                            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
                                 {chartMode === 'bar' ? (
                                     <BarChart 
                                         data={dailyRevenueData} 
-                                        margin={{ top: 15, right: 10, left: -15, bottom: 0 }}
+                                        margin={{ top: 15, right: 12, left: 6, bottom: 0 }}
                                         barGap={4}
                                     >
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E7E5E4" opacity={0.7} />
@@ -722,7 +735,7 @@ const AdminDashboard: React.FC<{
                                             tickLine={false} 
                                             axisLine={false} 
                                             tickFormatter={(value) => `€${value}`} 
-                                            width={42}
+                                            width={54}
                                         />
                                         <Tooltip content={<CustomBarTooltip isEnglish={isEnglish} />} />
                                         <Legend 
@@ -755,7 +768,7 @@ const AdminDashboard: React.FC<{
                                         />
                                     </BarChart>
                                 ) : (
-                                    <AreaChart data={mockIntradayData} margin={{ top: 15, right: 10, left: -15, bottom: 0 }}>
+                                    <AreaChart data={mockIntradayData} margin={{ top: 15, right: 12, left: 6, bottom: 0 }}>
                                         <defs>
                                             <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                                                 <stop offset="5%" stopColor="#C7A75D" stopOpacity={0.35}/>
@@ -763,7 +776,7 @@ const AdminDashboard: React.FC<{
                                             </linearGradient>
                                         </defs>
                                         <XAxis dataKey="time" stroke="#78716C" fontSize={11} tickLine={false} axisLine={{ stroke: '#E7E5E4' }} />
-                                        <YAxis stroke="#78716C" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `€${value}`} width={42} />
+                                        <YAxis stroke="#78716C" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `€${value}`} width={54} />
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E7E5E4" opacity={0.7} />
                                         <Tooltip 
                                             contentStyle={{ backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #E7E5E4', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)' }}
@@ -832,33 +845,42 @@ const AdminDashboard: React.FC<{
                                 </div>
 
                                 {/* Tab Selector Control */}
-                                <div className="flex items-center p-1 bg-p-background rounded-xl border border-p-stone text-xs self-start sm:self-auto">
+                                <div role="tablist" aria-label={t({ de: 'Betriebsbereiche', en: 'Operations tabs' })} className="flex items-center p-1 bg-p-background rounded-xl border border-p-stone text-xs self-start sm:self-auto">
                                     <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === 'appointments'}
                                         onClick={() => setActiveTab('appointments')}
-                                        className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap ${
+                                        className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap min-h-[34px] ${
                                             activeTab === 'appointments'
                                                 ? 'bg-white text-p-primary shadow-xs font-semibold'
-                                                : 'text-p-text/70 hover:text-p-primary'
+                                                : 'text-p-text/75 hover:text-p-primary'
                                         }`}
                                     >
                                         {t({ de: 'Termine', en: 'Appointments' })}
                                     </button>
                                     <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === 'invoices'}
                                         onClick={() => setActiveTab('invoices')}
-                                        className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap ${
+                                        className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap min-h-[34px] ${
                                             activeTab === 'invoices'
                                                 ? 'bg-white text-p-primary shadow-xs font-semibold'
-                                                : 'text-p-text/70 hover:text-p-primary'
+                                                : 'text-p-text/75 hover:text-p-primary'
                                         }`}
                                     >
                                         {t({ de: 'Abrechnungen', en: 'Invoices' })}
                                     </button>
                                     <button
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={activeTab === 'team'}
                                         onClick={() => setActiveTab('team')}
-                                        className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap ${
+                                        className={`px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap min-h-[34px] ${
                                             activeTab === 'team'
                                                 ? 'bg-white text-p-primary shadow-xs font-semibold'
-                                                : 'text-p-text/70 hover:text-p-primary'
+                                                : 'text-p-text/75 hover:text-p-primary'
                                         }`}
                                     >
                                         {t({ de: 'Team', en: 'Team' })}
@@ -869,25 +891,31 @@ const AdminDashboard: React.FC<{
                             {/* Search & Status Filters for Appointments View */}
                             {activeTab === 'appointments' && (
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-p-surface/60 p-3 rounded-xl border border-p-stone/60">
-                                    <div className="relative flex-1 min-w-[200px]">
-                                        <MagnifyingGlassIcon className="w-4 h-4 text-p-text/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <search className="relative flex-1 min-w-[200px]">
+                                        <label htmlFor={appointmentSearchId} className="visually-hidden">
+                                            {t({ de: 'Termine durchsuchen', en: 'Search appointments' })}
+                                        </label>
+                                        <MagnifyingGlassIcon className="w-4 h-4 text-p-text/45 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                                         <input
-                                            type="text"
+                                            id={appointmentSearchId}
+                                            type="search"
                                             value={searchQuery}
                                             onChange={e => setSearchQuery(e.target.value)}
                                             placeholder={t({ de: 'Patient, Behandler oder Leistung suchen...', en: 'Search patient, practitioner or treatment...' })}
-                                            className="w-full pl-9 pr-3 py-1.5 bg-white border border-p-stone rounded-lg text-xs text-p-primary placeholder:text-p-text/40 focus:outline-none focus:border-p-accent focus:ring-1 focus:ring-p-accent/20"
+                                            className="w-full pl-9 pr-8 py-1.5 bg-white border border-p-stone rounded-lg text-xs text-p-primary placeholder:text-p-text/40 min-h-[36px]"
                                         />
                                         {searchQuery && (
                                             <button
+                                                type="button"
                                                 onClick={() => setSearchQuery('')}
-                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-p-text/40 hover:text-p-primary"
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-p-text/45 hover:text-p-primary p-0.5"
+                                                aria-label={t({ de: 'Filter löschen', en: 'Clear filter' })}
                                                 title={t({ de: 'Filter löschen', en: 'Clear filter' })}
                                             >
                                                 <XMarkIcon className="w-3.5 h-3.5" />
                                             </button>
                                         )}
-                                    </div>
+                                    </search>
 
                                     {/* Status Filter Buttons */}
                                     <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 text-xs">
@@ -1016,8 +1044,11 @@ const AdminDashboard: React.FC<{
                                                             <p className="text-xs text-p-text/80 mt-0.5 font-medium">
                                                                 {client.lastTreatment || t({ de: 'Erstbesuch', en: 'Initial Visit' })}
                                                             </p>
-                                                            <p className="text-[11px] text-p-text/60 mt-0.5 flex items-center gap-1.5">
-                                                                <span>🩺 {client.practitioner}</span>
+                                                            <p className="text-[11px] text-p-text/65 mt-0.5 flex items-center gap-1.5">
+                                                                <span className="inline-flex items-center gap-1">
+                                                                    <UserIcon className="w-3 h-3 text-p-accent" aria-hidden="true" />
+                                                                    {client.practitioner}
+                                                                </span>
                                                                 <span aria-hidden="true">·</span>
                                                                 <span className="font-mono tabular-nums">{client.phone}</span>
                                                             </p>
@@ -1050,27 +1081,30 @@ const AdminDashboard: React.FC<{
                                             {/* DESKTOP DATA TABLE VIEW: Screens 768px and wider (>= md) */}
                                             <div className="hidden md:block overflow-x-auto border border-p-stone/70 rounded-2xl bg-white shadow-xs">
                                                 <table className="w-full text-left border-collapse text-xs">
+                                                    <caption className="visually-hidden">
+                                                        {t({ de: 'Heutige Termine und Behandlungsplan', en: "Today's appointments and schedule" })}
+                                                    </caption>
                                                     <thead>
                                                         <tr className="border-b border-p-stone bg-p-background/40">
-                                                            <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                            <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                                 {t({ de: 'Uhrzeit', en: 'Time' })}
                                                             </th>
-                                                            <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                            <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                                 {t({ de: 'Patient/in', en: 'Patient' })}
                                                             </th>
-                                                            <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                            <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                                 {t({ de: 'Leistung', en: 'Treatment' })}
                                                             </th>
-                                                            <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                            <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                                 {t({ de: 'Behandler/in', en: 'Practitioner' })}
                                                             </th>
-                                                            <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                            <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                                 {t({ de: 'Hinweise', en: 'Alerts' })}
                                                             </th>
-                                                            <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                            <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                                 {t({ de: 'Status', en: 'Status' })}
                                                             </th>
-                                                            <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50 text-right">
+                                                            <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60 text-right">
                                                                 {t({ de: 'Aktion', en: 'Action' })}
                                                             </th>
                                                         </tr>
@@ -1092,22 +1126,26 @@ const AdminDashboard: React.FC<{
                                                                     <div className="font-semibold text-sm group-hover:text-p-accent transition-colors">
                                                                         {client.name}
                                                                     </div>
-                                                                    <span className="text-[11px] text-p-text/50 font-mono tabular-nums block">
+                                                                    <span className="text-[11px] text-p-text/55 font-mono tabular-nums block">
                                                                         {client.phone}
                                                                     </span>
                                                                 </td>
                                                                 <td className="py-3.5 px-4 text-p-text/80 font-medium">
                                                                     {client.lastTreatment || t({ de: 'Erstbesuch', en: 'Initial Visit' })}
                                                                 </td>
-                                                                <td className="py-3.5 px-4 text-p-text/70 whitespace-nowrap">
-                                                                    🩺 {client.practitioner}
+                                                                <td className="py-3.5 px-4 text-p-text/75 whitespace-nowrap">
+                                                                    <span className="inline-flex items-center gap-1.5">
+                                                                        <UserIcon className="w-3.5 h-3.5 text-p-accent" aria-hidden="true" />
+                                                                        {client.practitioner}
+                                                                    </span>
                                                                 </td>
                                                                 <td className="py-3.5 px-4">
                                                                     {client.medicalFlags && client.medicalFlags.length > 0 ? (
                                                                         <div className="flex flex-wrap gap-1 max-w-[170px]">
                                                                             {client.medicalFlags.map((flag, idx) => (
-                                                                                <span key={idx} className="px-1.5 py-0.5 rounded text-[10px] bg-p-warning/15 text-p-warning font-semibold border border-p-warning/30 whitespace-nowrap">
-                                                                                    ⚠️ {flag}
+                                                                                <span key={idx} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-p-warning/15 text-p-warning font-semibold border border-p-warning/30 whitespace-nowrap">
+                                                                                    <ExclamationTriangleIcon className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
+                                                                                    {flag}
                                                                                 </span>
                                                                             ))}
                                                                         </div>
@@ -1118,7 +1156,7 @@ const AdminDashboard: React.FC<{
                                                                 <td className="py-3.5 px-4 whitespace-nowrap">
                                                                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full border ${
                                                                         client.status === 'waiting' ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                                                                        client.status === 'in-progress' ? 'bg-p-accent/10 text-p-accent border-p-accent/25' :
+                                                                        client.status === 'in-progress' ? 'bg-p-accent/10 text-p-primary border-p-accent/30' :
                                                                         'bg-p-success/10 text-p-success border-p-success/25'
                                                                     }`}>
                                                                         <span className={`w-1.5 h-1.5 rounded-full ${
@@ -1135,6 +1173,12 @@ const AdminDashboard: React.FC<{
                                                                 </td>
                                                                 <td className="py-3.5 px-4 text-right whitespace-nowrap">
                                                                     <button
+                                                                        type="button"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            if (onSelectClient) onSelectClient(client);
+                                                                            else setView('practitionerClient');
+                                                                        }}
                                                                         className="px-2.5 py-1 rounded-lg bg-p-background hover:bg-p-accent/20 text-p-primary text-[11px] font-semibold border border-p-stone transition group-hover:border-p-accent/50"
                                                                     >
                                                                         {t({ de: 'Öffnen →', en: 'Open →' })}
@@ -1196,24 +1240,27 @@ const AdminDashboard: React.FC<{
                                     {/* Desktop Table View (>= md / >= 768px) */}
                                     <div className="hidden md:block overflow-x-auto border border-p-stone/70 rounded-2xl bg-white shadow-xs">
                                         <table className="w-full text-left border-collapse text-xs">
+                                            <caption className="visually-hidden">
+                                                {t({ de: 'Kassen- und Abrechnungsjournal', en: 'Billing and invoices ledger' })}
+                                            </caption>
                                             <thead>
                                                 <tr className="border-b border-p-stone bg-p-background/40">
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                         {t({ de: 'Beleg-Nr.', en: 'Invoice #' })}
                                                     </th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                         {t({ de: 'Patient', en: 'Patient' })}
                                                     </th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                         {t({ de: 'Leistung & Zusatzverkauf', en: 'Service & Add-on' })}
                                                     </th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                         {t({ de: 'Betrag', en: 'Amount' })}
                                                     </th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                         {t({ de: 'Zahlungsart', en: 'Payment' })}
                                                     </th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">
                                                         {t({ de: 'Status', en: 'Status' })}
                                                     </th>
                                                 </tr>
@@ -1283,9 +1330,13 @@ const AdminDashboard: React.FC<{
                                                         <span className="font-bold text-p-accent font-mono tabular-nums">{p.upsellRate}%</span>
                                                     </div>
                                                 </div>
-                                                <div className="text-[11px] text-p-text/60 flex items-center justify-between">
-                                                    <span>📍 {p.room}</span>
+                                                <div className="text-[11px] text-p-text/65 flex items-center justify-between">
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <MapPinIcon className="w-3.5 h-3.5 text-p-accent" aria-hidden="true" />
+                                                        {p.room}
+                                                    </span>
                                                     <button 
+                                                        type="button"
                                                         onClick={() => setIsUserManagementOpen(true)}
                                                         className="text-p-accent hover:underline font-semibold"
                                                     >
@@ -1299,13 +1350,16 @@ const AdminDashboard: React.FC<{
                                     {/* Desktop Table View (>= md / >= 768px) */}
                                     <div className="hidden md:block overflow-x-auto border border-p-stone/70 rounded-2xl bg-white shadow-xs">
                                         <table className="w-full text-left border-collapse text-xs">
+                                            <caption className="visually-hidden">
+                                                {t({ de: 'Behandler-Einsatzplan und Kapazität', en: 'Practitioner shift and capacity' })}
+                                            </caption>
                                             <thead>
                                                 <tr className="border-b border-p-stone bg-p-background/40">
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">{t({ de: 'Behandler/in', en: 'Practitioner' })}</th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">{t({ de: 'Station', en: 'Room' })}</th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">{t({ de: 'Terminauslastung', en: 'Schedule Progress' })}</th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">{t({ de: 'Upsell-Quote', en: 'Upsell Rate' })}</th>
-                                                    <th className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/50">{t({ de: 'Status', en: 'Status' })}</th>
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">{t({ de: 'Behandler/in', en: 'Practitioner' })}</th>
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">{t({ de: 'Station', en: 'Room' })}</th>
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">{t({ de: 'Terminauslastung', en: 'Schedule Progress' })}</th>
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">{t({ de: 'Upsell-Quote', en: 'Upsell Rate' })}</th>
+                                                    <th scope="col" className="py-3.5 px-4 font-bold uppercase tracking-wider text-p-text/60">{t({ de: 'Status', en: 'Status' })}</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-p-stone/40">
@@ -1315,7 +1369,12 @@ const AdminDashboard: React.FC<{
                                                             <div className="font-semibold text-sm">{p.name}</div>
                                                             <span className="text-[11px] text-p-text/50">{p.role}</span>
                                                         </td>
-                                                        <td className="py-3.5 px-4 text-p-text/70">📍 {p.room}</td>
+                                                        <td className="py-3.5 px-4 text-p-text/75">
+                                                            <span className="inline-flex items-center gap-1">
+                                                                <MapPinIcon className="w-3.5 h-3.5 text-p-accent" aria-hidden="true" />
+                                                                {p.room}
+                                                            </span>
+                                                        </td>
                                                         <td className="py-3.5 px-4 font-mono tabular-nums font-semibold text-p-primary">
                                                             {p.completedCount} / {p.scheduledCount} {t({ de: 'erledigt', en: 'completed' })}
                                                         </td>

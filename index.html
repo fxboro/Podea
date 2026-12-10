@@ -54,86 +54,9 @@
     }
     </script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'p-primary': '#1F2A37',    // Deep Slate Blue (Trust, Professionalism)
-                        'p-background': '#F4EFEA', // Warm Ivory (Calm, Organic)
-                        'p-surface': '#FCFAF8',    // Lighter Ivory for cards/inputs
-                        'p-accent': '#C7A75D',     // Soft Champagne (Luxury, Highlight)
-                        'p-success': '#4A6C5C',    // Deep Sage (Natural, Reassuring)
-                        'p-warning': '#BE5A5A',    // Rose Clay (Alert but not aggressive)
-                        'p-text': '#4B5563',       // Soft Gray for body text
-                        'p-stone': '#E7E5E4',      // Subtle borders
-                    },
-                    fontFamily: {
-                        'sans': ['"Inter"', 'sans-serif'],
-                        'serif': ['"Playfair Display"', 'serif'],
-                    },
-                    borderRadius: {
-                      'xl': '16px', // Softer curves
-                      '2xl': '24px',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(31, 42, 55, 0.05)', // Very subtle luxury shadow
-                        'glow': '0 0 15px rgba(199, 167, 93, 0.3)',
-                    }
-                }
-            }
-        }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-    <script type="importmap">
-    {
-      "imports": {
-        "react/": "https://esm.sh/react@^19.2.4/",
-        "react": "https://esm.sh/react@^19.2.4",
-        "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-        "@heroicons/react/": "https://esm.sh/@heroicons/react@^2.2.0/"
-      }
-    }
-    </script>
-    <style>
-        @media print {
-            .print\:hidden,
-            .no-print,
-            header,
-            nav,
-            button,
-            .mobile-bottom-nav {
-                display: none !important;
-            }
-            .print\:block {
-                display: block !important;
-            }
-            body, html, #root {
-                background: #ffffff !important;
-                background-color: #ffffff !important;
-                color: #111827 !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                width: 100% !important;
-                min-height: auto !important;
-            }
-            @page {
-                size: A4 portrait;
-                margin: 12mm 15mm 15mm 15mm;
-            }
-            * {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            .page-break-inside-avoid {
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body class="bg-p-background font-sans text-p-text antialiased selection:bg-p-accent selection:text-white">
 <div id="root"></div>

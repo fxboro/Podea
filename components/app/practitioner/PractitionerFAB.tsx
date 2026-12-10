@@ -1,17 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { Client } from '../../../types';
 import { useLanguage } from '../../../context/LanguageContext';
 import { motion, AnimatePresence } from 'motion/react';
+import ModalDialog from '../../ui/ModalDialog';
 import { 
     PlusIcon, 
     PencilSquareIcon, 
     SparklesIcon, 
     XMarkIcon, 
     CheckIcon, 
-    ShoppingBagIcon, 
     UserIcon, 
     CheckCircleIcon,
-    TagIcon,
     ExclamationTriangleIcon
 } from '@heroicons/react/24/outline';
 
@@ -190,6 +189,13 @@ export const PractitionerFAB: React.FC<PractitionerFABProps> = ({
 
     // Toast feedback state
     const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+    const noteTitleId = useId();
+    const noteClientId = useId();
+    const noteTextId = useId();
+    const upsellTitleId = useId();
+    const upsellClientId = useId();
+    const upsellReasonId = useId();
 
     const triggerToast = (msg: string) => {
         setToastMessage(msg);
@@ -377,12 +383,14 @@ export const PractitionerFAB: React.FC<PractitionerFABProps> = ({
 
                 {/* Primary Floating Action Trigger Button */}
                 <motion.button
+                    type="button"
                     whileTap={{ scale: 0.92 }}
                     onClick={() => setIsSpeedDialOpen(!isSpeedDialOpen)}
-                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl shadow-xl flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-p-accent/30 ${
+                    aria-expanded={isSpeedDialOpen}
+                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl shadow-elevated flex items-center justify-center transition-all duration-300 ${
                         isSpeedDialOpen 
                             ? 'bg-p-primary text-white rotate-45 border border-white/20' 
-                            : 'bg-p-accent text-p-primary hover:bg-p-accent/90 border border-p-accent/40 hover:shadow-2xl'
+                            : 'bg-p-accent text-p-primary hover:bg-p-accent/90 border border-p-accent/40 hover:shadow-glow'
                     }`}
                     aria-label={t({ de: 'Schnellaktionen für Behandler', en: 'Practitioner quick actions' })}
                     title={t({ de: 'Schnellaktionen (Notiz / Upsell)', en: 'Quick Actions (Note / Upsell)' })}
@@ -418,395 +426,383 @@ export const PractitionerFAB: React.FC<PractitionerFABProps> = ({
             </AnimatePresence>
 
             {/* MODAL 1: QUICK NOTE ENTRY DIALOG */}
-            <AnimatePresence>
-                {activeModal === 'note' && activeTargetClient && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setActiveModal(null)}
-                            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-                        />
-
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                            className="bg-white rounded-3xl shadow-2xl border border-p-stone w-full max-w-lg p-5 sm:p-6 relative z-10 max-h-[90vh] overflow-y-auto"
-                        >
-                            <div className="flex items-center justify-between border-b border-p-stone/60 pb-4">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="p-2 rounded-xl bg-p-accent/15 text-p-primary">
-                                        <PencilSquareIcon className="w-5 h-5 text-p-accent" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-base sm:text-lg font-serif font-bold text-p-primary">
-                                            {t({ de: 'Schnelle Behandlungsnotiz', en: 'Quick Clinical Note' })}
-                                        </h3>
-                                        <p className="text-[11px] text-p-text/60">
-                                            {t({ de: 'Dokumentation gem. § 630f BGB', en: 'Clinical record acc. to § 630f BGB' })}
-                                        </p>
-                                    </div>
+            <ModalDialog
+                isOpen={activeModal === 'note' && Boolean(activeTargetClient)}
+                onClose={() => setActiveModal(null)}
+                labelledBy={noteTitleId}
+                maxWidthClass="max-w-lg"
+            >
+                {activeTargetClient && (
+                    <div className="bg-white rounded-3xl shadow-elevated border border-p-stone w-full p-5 sm:p-6 relative max-h-[90dvh] overflow-y-auto">
+                        <div className="flex items-center justify-between border-b border-p-stone/60 pb-4">
+                            <div className="flex items-center gap-2.5">
+                                <div className="p-2 rounded-xl bg-p-accent/15 text-p-primary">
+                                    <PencilSquareIcon className="w-5 h-5 text-p-accent" aria-hidden="true" />
                                 </div>
-                                <button
-                                    onClick={() => setActiveModal(null)}
-                                    className="p-1.5 text-p-text/40 hover:text-p-primary rounded-xl hover:bg-p-surface transition-colors"
-                                >
-                                    <XMarkIcon className="w-5 h-5" />
-                                </button>
+                                <div>
+                                    <h1 id={noteTitleId} className="text-base sm:text-lg font-serif font-bold text-p-primary">
+                                        {t({ de: 'Schnelle Behandlungsnotiz', en: 'Quick Clinical Note' })}
+                                    </h1>
+                                    <p className="text-[11px] text-p-text/60">
+                                        {t({ de: 'Dokumentation gem. § 630f BGB', en: 'Clinical record acc. to § 630f BGB' })}
+                                    </p>
+                                </div>
                             </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveModal(null)}
+                                aria-label={t({ de: 'Schließen', en: 'Close' })}
+                                className="p-1.5 text-p-text/50 hover:text-p-primary rounded-xl hover:bg-p-surface transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                            >
+                                <XMarkIcon className="w-5 h-5" />
+                            </button>
+                        </div>
 
-                            <form onSubmit={handleSaveNote} className="space-y-4 pt-4">
-                                
-                                {/* Target Client Selector */}
-                                <div>
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block mb-1.5">
-                                        {t({ de: 'Patient/in auswählen', en: 'Target Client' })}
-                                    </label>
-                                    <div className="relative">
-                                        <select
-                                            value={selectedClientId}
-                                            onChange={(e) => setSelectedClientId(Number(e.target.value))}
-                                            className="w-full bg-p-background border border-p-stone rounded-xl px-3.5 py-2.5 text-xs text-p-primary font-medium focus:outline-none focus:border-p-accent"
-                                        >
-                                            {clientsList.map(c => (
-                                                <option key={c.id} value={c.id}>
-                                                    {c.name} ({c.appointmentTime} Uhr · {c.lastTreatment})
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* Patient quick badge strip */}
-                                    <div className="flex items-center gap-2 mt-2 text-[11px] text-p-text/70 bg-p-surface/80 p-2 rounded-xl border border-p-stone/50">
-                                        <UserIcon className="w-3.5 h-3.5 text-p-accent flex-shrink-0" />
-                                        <span className="font-semibold text-p-primary">{activeTargetClient.name}</span>
-                                        <span aria-hidden="true">·</span>
-                                        <span className="font-mono tabular-nums">{activeTargetClient.appointmentTime} Uhr</span>
-                                        {activeTargetClient.medicalFlags?.length > 0 && (
-                                            <>
-                                                <span aria-hidden="true">·</span>
-                                                <span className="text-p-warning font-semibold truncate">
-                                                    ⚠️ {activeTargetClient.medicalFlags[0]}
-                                                </span>
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Category Selector */}
-                                <div>
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block mb-1.5">
-                                        {t({ de: 'Kategorie', en: 'Category' })}
-                                    </label>
-                                    <div className="grid grid-cols-3 gap-1.5 p-1 bg-p-background rounded-xl border border-p-stone text-xs">
-                                        <button
-                                            type="button"
-                                            onClick={() => setNoteCategory('finding')}
-                                            className={`py-1.5 rounded-lg font-medium transition-all ${
-                                                noteCategory === 'finding'
-                                                    ? 'bg-white text-p-primary shadow-xs font-semibold'
-                                                    : 'text-p-text/70 hover:text-p-primary'
-                                            }`}
-                                        >
-                                            {t({ de: 'Befund', en: 'Finding' })}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setNoteCategory('measure')}
-                                            className={`py-1.5 rounded-lg font-medium transition-all ${
-                                                noteCategory === 'measure'
-                                                    ? 'bg-white text-p-primary shadow-xs font-semibold'
-                                                    : 'text-p-text/70 hover:text-p-primary'
-                                            }`}
-                                        >
-                                            {t({ de: 'Maßnahme', en: 'Action' })}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setNoteCategory('instruction')}
-                                            className={`py-1.5 rounded-lg font-medium transition-all ${
-                                                noteCategory === 'instruction'
-                                                    ? 'bg-white text-p-primary shadow-xs font-semibold'
-                                                    : 'text-p-text/70 hover:text-p-primary'
-                                            }`}
-                                        >
-                                            {t({ de: 'Hinweis', en: 'Notice' })}
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* Text Input */}
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 flex justify-between">
-                                        <span>{t({ de: 'Notiztext', en: 'Note Text' })}</span>
-                                        <span className="font-mono text-p-text/40">{noteContent.length} {t({ de: 'Zeichen', en: 'chars' })}</span>
-                                    </label>
-                                    <textarea
-                                        value={noteContent}
-                                        onChange={(e) => setNoteContent(e.target.value)}
-                                        rows={3}
-                                        placeholder={t({
-                                            de: 'z.B. Hornhaut abgetragen, Nagelspange sitzt einwandfrei, keine Entzündung...',
-                                            en: 'e.g. Callus debrided, orthonyx brace fits well, no signs of inflammation...'
-                                        })}
-                                        className="w-full p-3 bg-white border border-p-stone rounded-xl text-xs sm:text-sm text-p-primary placeholder:text-p-text/40 focus:outline-none focus:border-p-accent focus:ring-1 focus:ring-p-accent/20 resize-none"
-                                        autoFocus
-                                    />
-                                </div>
-
-                                {/* Quick Phrases Chips */}
-                                <div>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block mb-1.5">
-                                        {t({ de: 'Textbausteine (1-Klick):', en: 'Quick Templates (1-Click):' })}
-                                    </span>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {quickPhrases.map((phrase, idx) => (
-                                            <button
-                                                key={idx}
-                                                type="button"
-                                                onClick={() => handleAddQuickPhrase(phrase)}
-                                                className="px-2.5 py-1 text-[11px] rounded-lg bg-p-background border border-p-stone hover:border-p-accent hover:bg-p-accent/10 text-p-primary transition-all active:scale-95"
-                                            >
-                                                + {phrase}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Action Buttons */}
-                                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-p-stone/50">
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveModal(null)}
-                                        className="px-4 py-2.5 rounded-xl border border-p-stone text-xs font-semibold text-p-text hover:text-p-primary hover:bg-p-surface transition-colors"
-                                    >
-                                        {t({ de: 'Abbrechen', en: 'Cancel' })}
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={!noteContent.trim()}
-                                        className="px-5 py-2.5 rounded-xl bg-p-primary text-white hover:bg-p-primary/90 text-xs font-semibold shadow-md transition-all active:scale-95 disabled:opacity-40 flex items-center gap-1.5"
-                                    >
-                                        <CheckIcon className="w-4 h-4 text-p-accent" />
-                                        <span>{t({ de: 'Notiz speichern', en: 'Save Note' })}</span>
-                                    </button>
-                                </div>
-                            </form>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
-
-            {/* MODAL 2: IMMEDIATE UPSELL ASSIGNMENT DIALOG */}
-            <AnimatePresence>
-                {activeModal === 'upsell' && activeTargetClient && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setActiveModal(null)}
-                            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-                        />
-
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                            className="bg-white rounded-3xl shadow-2xl border border-p-stone w-full max-w-lg p-5 sm:p-6 relative z-10 max-h-[90vh] overflow-y-auto"
-                        >
-                            <div className="flex items-center justify-between border-b border-p-stone/60 pb-4">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="p-2 rounded-xl bg-p-primary text-p-accent">
-                                        <SparklesIcon className="w-5 h-5 text-p-accent" />
-                                    </div>
-                                    <div>
-                                        <h3 className="text-base sm:text-lg font-serif font-bold text-p-primary">
-                                            {t({ de: 'Pflege-Empfehlung sofort zuweisen', en: 'Assign Upsell Recommendation' })}
-                                        </h3>
-                                        <p className="text-[11px] text-p-text/60">
-                                            {t({ de: 'Wird sofort für Kassen-Checkout & Akte vorgemerkt', en: 'Directly reserved for POS checkout & clinical record' })}
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setActiveModal(null)}
-                                    className="p-1.5 text-p-text/40 hover:text-p-primary rounded-xl hover:bg-p-surface transition-colors"
-                                >
-                                    <XMarkIcon className="w-5 h-5" />
-                                </button>
-                            </div>
-
-                            <form onSubmit={handleAssignUpsell} className="space-y-4 pt-4">
-                                
-                                {/* Target Client Selector */}
-                                <div>
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block mb-1.5">
-                                        {t({ de: 'Empfänger-Patient/in', en: 'Target Client' })}
-                                    </label>
+                        <form onSubmit={handleSaveNote} className="space-y-4 pt-4">
+                            {/* Target Client Selector */}
+                            <div>
+                                <label htmlFor={noteClientId} className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block mb-1.5">
+                                    {t({ de: 'Patient/in auswählen', en: 'Target Client' })}
+                                </label>
+                                <div className="relative">
                                     <select
+                                        id={noteClientId}
                                         value={selectedClientId}
                                         onChange={(e) => setSelectedClientId(Number(e.target.value))}
-                                        className="w-full bg-p-background border border-p-stone rounded-xl px-3.5 py-2.5 text-xs text-p-primary font-medium focus:outline-none focus:border-p-accent"
+                                        className="w-full bg-p-background border border-p-stone rounded-xl px-3.5 py-2.5 text-xs text-p-primary font-medium"
                                     >
                                         {clientsList.map(c => (
                                             <option key={c.id} value={c.id}>
-                                                {c.name} ({c.appointmentTime} Uhr)
+                                                {c.name} ({c.appointmentTime} Uhr · {c.lastTreatment})
                                             </option>
                                         ))}
                                     </select>
                                 </div>
 
-                                {/* Mode Switch: Standard Catalog vs. Custom Item */}
-                                <div className="flex items-center justify-between pt-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-p-text/50">
-                                        {t({ de: 'Artikel & Empfehlungsauswahl', en: 'Item & Recommendation Selection' })}
-                                    </span>
+                                <div className="flex items-center gap-2 mt-2 text-[11px] text-p-text/75 bg-p-surface/80 p-2 rounded-xl border border-p-stone/50">
+                                    <UserIcon className="w-3.5 h-3.5 text-p-accent flex-shrink-0" aria-hidden="true" />
+                                    <span className="font-semibold text-p-primary">{activeTargetClient.name}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="font-mono tabular-nums">{activeTargetClient.appointmentTime} Uhr</span>
+                                    {activeTargetClient.medicalFlags?.length > 0 && (
+                                        <>
+                                            <span aria-hidden="true">·</span>
+                                            <span className="inline-flex items-center gap-1 text-p-warning font-semibold truncate">
+                                                <ExclamationTriangleIcon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                                                {activeTargetClient.medicalFlags[0]}
+                                            </span>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Category Selector */}
+                            <div>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block mb-1.5">
+                                    {t({ de: 'Kategorie', en: 'Category' })}
+                                </span>
+                                <div className="grid grid-cols-3 gap-1.5 p-1 bg-p-background rounded-xl border border-p-stone text-xs">
                                     <button
                                         type="button"
-                                        onClick={() => setIsCustomMode(!isCustomMode)}
-                                        className="text-xs text-p-accent font-semibold hover:underline"
+                                        aria-pressed={noteCategory === 'finding'}
+                                        onClick={() => setNoteCategory('finding')}
+                                        className={`py-1.5 rounded-lg font-medium transition-all ${
+                                            noteCategory === 'finding'
+                                                ? 'bg-white text-p-primary shadow-xs font-semibold'
+                                                : 'text-p-text/70 hover:text-p-primary'
+                                        }`}
                                     >
-                                        {isCustomMode 
-                                            ? t({ de: '← Aus Katalog wählen', en: '← Choose from catalog' }) 
-                                            : t({ de: '+ Eigener Artikel', en: '+ Custom item' })}
+                                        {t({ de: 'Befund', en: 'Finding' })}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-pressed={noteCategory === 'measure'}
+                                        onClick={() => setNoteCategory('measure')}
+                                        className={`py-1.5 rounded-lg font-medium transition-all ${
+                                            noteCategory === 'measure'
+                                                ? 'bg-white text-p-primary shadow-xs font-semibold'
+                                                : 'text-p-text/70 hover:text-p-primary'
+                                        }`}
+                                    >
+                                        {t({ de: 'Maßnahme', en: 'Action' })}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-pressed={noteCategory === 'instruction'}
+                                        onClick={() => setNoteCategory('instruction')}
+                                        className={`py-1.5 rounded-lg font-medium transition-all ${
+                                            noteCategory === 'instruction'
+                                                ? 'bg-white text-p-primary shadow-xs font-semibold'
+                                                : 'text-p-text/70 hover:text-p-primary'
+                                        }`}
+                                    >
+                                        {t({ de: 'Hinweis', en: 'Notice' })}
                                     </button>
                                 </div>
+                            </div>
 
-                                {!isCustomMode ? (
-                                    /* Catalog Selection */
-                                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                                        {UPSELL_CATALOG.map((item) => {
-                                            const isSelected = selectedUpsellId === item.id;
-                                            return (
-                                                <div
-                                                    key={item.id}
-                                                    onClick={() => {
-                                                        setSelectedUpsellId(item.id);
-                                                        setCustomReason('');
-                                                    }}
-                                                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                                                        isSelected 
-                                                            ? 'border-p-accent bg-p-accent/10 shadow-xs ring-1 ring-p-accent/30' 
-                                                            : 'border-p-stone/70 bg-p-surface/60 hover:bg-white hover:border-p-stone'
-                                                    }`}
-                                                >
-                                                    <div className="min-w-0">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-semibold text-xs text-p-primary truncate">{item.name}</span>
-                                                            <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-p-background text-p-text/60 border border-p-stone">
-                                                                {item.category === 'product' ? t({ de: 'Produkt', en: 'Product' }) : t({ de: 'Leistung', en: 'Service' })}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-[11px] text-p-text/60 truncate mt-0.5">
-                                                            {item.description[language]}
-                                                        </p>
-                                                    </div>
-                                                    <div className="text-right flex-shrink-0">
-                                                        <span className="font-serif font-bold text-sm text-p-primary block font-mono tabular-nums">
-                                                            € {item.price.toFixed(2)}
+                            {/* Text Input */}
+                            <div className="space-y-1">
+                                <label htmlFor={noteTextId} className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 flex justify-between">
+                                    <span>{t({ de: 'Notiztext', en: 'Note Text' })}</span>
+                                    <span className="font-mono text-p-text/50">{noteContent.length} {t({ de: 'Zeichen', en: 'chars' })}</span>
+                                </label>
+                                <textarea
+                                    id={noteTextId}
+                                    value={noteContent}
+                                    onChange={(e) => setNoteContent(e.target.value)}
+                                    rows={3}
+                                    placeholder={t({
+                                        de: 'z.B. Hornhaut abgetragen, Nagelspange sitzt einwandfrei, keine Entzündung...',
+                                        en: 'e.g. Callus debrided, orthonyx brace fits well, no signs of inflammation...'
+                                    })}
+                                    className="w-full p-3 bg-white border border-p-stone rounded-xl text-xs sm:text-sm text-p-primary placeholder:text-p-text/40 resize-none"
+                                    autoFocus
+                                />
+                            </div>
+
+                            {/* Quick Phrases Chips */}
+                            <div>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block mb-1.5">
+                                    {t({ de: 'Textbausteine (1-Klick):', en: 'Quick Templates (1-Click):' })}
+                                </span>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {quickPhrases.map((phrase, idx) => (
+                                        <button
+                                            key={idx}
+                                            type="button"
+                                            onClick={() => handleAddQuickPhrase(phrase)}
+                                            className="px-2.5 py-1 text-[11px] rounded-lg bg-p-background border border-p-stone hover:border-p-accent hover:bg-p-accent/10 text-p-primary transition-all active:scale-95"
+                                        >
+                                            + {phrase}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-p-stone/50">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveModal(null)}
+                                    className="px-4 py-2.5 rounded-xl border border-p-stone text-xs font-semibold text-p-text hover:text-p-primary hover:bg-p-surface transition-colors min-h-[40px]"
+                                >
+                                    {t({ de: 'Abbrechen', en: 'Cancel' })}
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={!noteContent.trim()}
+                                    className="px-5 py-2.5 rounded-xl bg-p-primary text-white hover:bg-p-primary/90 text-xs font-semibold shadow-sm transition-all active:scale-95 disabled:opacity-40 flex items-center gap-1.5 min-h-[40px]"
+                                >
+                                    <CheckIcon className="w-4 h-4 text-p-accent" aria-hidden="true" />
+                                    <span>{t({ de: 'Notiz speichern', en: 'Save Note' })}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+            </ModalDialog>
+
+            {/* MODAL 2: IMMEDIATE UPSELL ASSIGNMENT DIALOG */}
+            <ModalDialog
+                isOpen={activeModal === 'upsell' && Boolean(activeTargetClient)}
+                onClose={() => setActiveModal(null)}
+                labelledBy={upsellTitleId}
+                maxWidthClass="max-w-lg"
+            >
+                {activeTargetClient && (
+                    <div className="bg-white rounded-3xl shadow-elevated border border-p-stone w-full p-5 sm:p-6 relative max-h-[90dvh] overflow-y-auto">
+                        <div className="flex items-center justify-between border-b border-p-stone/60 pb-4">
+                            <div className="flex items-center gap-2.5">
+                                <div className="p-2 rounded-xl bg-p-primary text-p-accent">
+                                    <SparklesIcon className="w-5 h-5 text-p-accent" aria-hidden="true" />
+                                </div>
+                                <div>
+                                    <h1 id={upsellTitleId} className="text-base sm:text-lg font-serif font-bold text-p-primary">
+                                        {t({ de: 'Pflege-Empfehlung sofort zuweisen', en: 'Assign Upsell Recommendation' })}
+                                    </h1>
+                                    <p className="text-[11px] text-p-text/60">
+                                        {t({ de: 'Wird sofort für Kassen-Checkout & Akte vorgemerkt', en: 'Directly reserved for POS checkout & clinical record' })}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveModal(null)}
+                                aria-label={t({ de: 'Schließen', en: 'Close' })}
+                                className="p-1.5 text-p-text/50 hover:text-p-primary rounded-xl hover:bg-p-surface transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                            >
+                                <XMarkIcon className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleAssignUpsell} className="space-y-4 pt-4">
+                            {/* Target Client Selector */}
+                            <div>
+                                <label htmlFor={upsellClientId} className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block mb-1.5">
+                                    {t({ de: 'Empfänger-Patient/in', en: 'Target Client' })}
+                                </label>
+                                <select
+                                    id={upsellClientId}
+                                    value={selectedClientId}
+                                    onChange={(e) => setSelectedClientId(Number(e.target.value))}
+                                    className="w-full bg-p-background border border-p-stone rounded-xl px-3.5 py-2.5 text-xs text-p-primary font-medium"
+                                >
+                                    {clientsList.map(c => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.name} ({c.appointmentTime} Uhr)
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Mode Switch */}
+                            <div className="flex items-center justify-between pt-1">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-p-text/60">
+                                    {t({ de: 'Artikel & Empfehlungsauswahl', en: 'Item & Recommendation Selection' })}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsCustomMode(!isCustomMode)}
+                                    className="text-xs text-p-accent font-semibold hover:underline"
+                                >
+                                    {isCustomMode 
+                                        ? t({ de: '← Aus Katalog wählen', en: '← Choose from catalog' }) 
+                                        : t({ de: '+ Eigener Artikel', en: '+ Custom item' })}
+                                </button>
+                            </div>
+
+                            {!isCustomMode ? (
+                                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                                    {UPSELL_CATALOG.map((item) => {
+                                        const isSelected = selectedUpsellId === item.id;
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={item.id}
+                                                onClick={() => {
+                                                    setSelectedUpsellId(item.id);
+                                                    setCustomReason('');
+                                                }}
+                                                className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                                                    isSelected 
+                                                        ? 'border-p-accent bg-p-accent/10 shadow-xs ring-1 ring-p-accent/30' 
+                                                        : 'border-p-stone/70 bg-p-surface/60 hover:bg-white hover:border-p-stone'
+                                                }`}
+                                            >
+                                                <div className="min-w-0">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="font-semibold text-xs text-p-primary truncate">{item.name}</span>
+                                                        <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-p-background text-p-text/65 border border-p-stone">
+                                                            {item.category === 'product' ? t({ de: 'Produkt', en: 'Product' }) : t({ de: 'Leistung', en: 'Service' })}
                                                         </span>
-                                                        {isSelected && (
-                                                            <span className="text-[10px] text-p-accent font-bold inline-flex items-center gap-0.5">
-                                                                <CheckIcon className="w-3 h-3" /> {t({ de: 'Gewählt', en: 'Selected' })}
-                                                            </span>
-                                                        )}
                                                     </div>
+                                                    <p className="text-[11px] text-p-text/65 truncate mt-0.5">
+                                                        {item.description[language]}
+                                                    </p>
                                                 </div>
-                                            );
-                                        })}
+                                                <div className="text-right flex-shrink-0">
+                                                    <span className="font-serif font-bold text-sm text-p-primary block font-mono tabular-nums">
+                                                        € {item.price.toFixed(2)}
+                                                    </span>
+                                                    {isSelected && (
+                                                        <span className="text-[10px] text-p-accent font-bold inline-flex items-center gap-0.5">
+                                                            <CheckIcon className="w-3 h-3" aria-hidden="true" /> {t({ de: 'Gewählt', en: 'Selected' })}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="space-y-3 bg-p-surface/70 p-3.5 rounded-2xl border border-p-stone/80">
+                                    <div>
+                                        <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block mb-1">
+                                            {t({ de: 'Artikelbezeichnung', en: 'Item Name' })}
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customName}
+                                            onChange={(e) => setCustomName(e.target.value)}
+                                            placeholder={t({ de: 'z.B. Orthonyxie Nagelkorrekturspange', en: 'e.g. Orthonyx Brace Fitting' })}
+                                            className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary font-medium"
+                                        />
                                     </div>
-                                ) : (
-                                    /* Custom Item Input */
-                                    <div className="space-y-3 bg-p-surface/70 p-3.5 rounded-2xl border border-p-stone/80">
+                                    <div className="grid grid-cols-2 gap-2.5">
                                         <div>
-                                            <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block mb-1">
-                                                {t({ de: 'Artikelbezeichnung', en: 'Item Name' })}
+                                            <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block mb-1">
+                                                {t({ de: 'Preis (€)', en: 'Price (€)' })}
                                             </label>
                                             <input
                                                 type="text"
-                                                value={customName}
-                                                onChange={(e) => setCustomName(e.target.value)}
-                                                placeholder={t({ de: 'z.B. Orthonyxie Nagelkorrekturspange', en: 'e.g. Orthonyx Brace Fitting' })}
-                                                className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary font-medium focus:outline-none focus:border-p-accent"
+                                                value={customPrice}
+                                                onChange={(e) => setCustomPrice(e.target.value)}
+                                                className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary font-mono tabular-nums font-semibold"
                                             />
                                         </div>
-                                        <div className="grid grid-cols-2 gap-2.5">
-                                            <div>
-                                                <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block mb-1">
-                                                    {t({ de: 'Preis (€)', en: 'Price (€)' })}
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    value={customPrice}
-                                                    onChange={(e) => setCustomPrice(e.target.value)}
-                                                    className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary font-mono tabular-nums font-semibold focus:outline-none focus:border-p-accent"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block mb-1">
-                                                    {t({ de: 'Typ', en: 'Type' })}
-                                                </label>
-                                                <select
-                                                    value={customCategory}
-                                                    onChange={(e) => setCustomCategory(e.target.value as 'product' | 'service')}
-                                                    className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary font-medium focus:outline-none focus:border-p-accent"
-                                                >
-                                                    <option value="product">{t({ de: 'Produkt (Kauf)', en: 'Product (Retail)' })}</option>
-                                                    <option value="service">{t({ de: 'Zusatzleistung', en: 'Add-on Service' })}</option>
-                                                </select>
-                                            </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block mb-1">
+                                                {t({ de: 'Typ', en: 'Type' })}
+                                            </label>
+                                            <select
+                                                value={customCategory}
+                                                onChange={(e) => setCustomCategory(e.target.value as 'product' | 'service')}
+                                                className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary font-medium"
+                                            >
+                                                <option value="product">{t({ de: 'Produkt (Kauf)', en: 'Product (Retail)' })}</option>
+                                                <option value="service">{t({ de: 'Zusatzleistung', en: 'Add-on Service' })}</option>
+                                            </select>
                                         </div>
                                     </div>
-                                )}
-
-                                {/* Indication / Clinical Reason */}
-                                <div className="space-y-1">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-p-text/50 block">
-                                        {t({ de: 'Klinische Indikation / Empfehlungsgrund', en: 'Clinical Reason / Indication' })}
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={customReason}
-                                        onChange={(e) => setCustomReason(e.target.value)}
-                                        placeholder={!isCustomMode 
-                                            ? UPSELL_CATALOG.find(u => u.id === selectedUpsellId)?.defaultReason[language] 
-                                            : t({ de: 'z.B. Zur Entlastung der Digitus IV Druckstelle', en: 'e.g. To relieve pressure on 4th toe' })
-                                        }
-                                        className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary placeholder:text-p-text/40 focus:outline-none focus:border-p-accent"
-                                    />
-                                    <span className="text-[10px] text-p-text/50 italic block">
-                                        {t({ 
-                                            de: 'Wird auf der Quittung und in den Behandlungsbefunden vermerkt.', 
-                                            en: 'Will appear on the invoice summary and clinical findings.' 
-                                        })}
-                                    </span>
                                 </div>
+                            )}
 
-                                {/* Action Buttons */}
-                                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-p-stone/50">
-                                    <button
-                                        type="button"
-                                        onClick={() => setActiveModal(null)}
-                                        className="px-4 py-2.5 rounded-xl border border-p-stone text-xs font-semibold text-p-text hover:text-p-primary hover:bg-p-surface transition-colors"
-                                    >
-                                        {t({ de: 'Abbrechen', en: 'Cancel' })}
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        className="px-5 py-2.5 rounded-xl bg-p-accent text-p-primary hover:bg-p-accent/90 text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-1.5"
-                                    >
-                                        <SparklesIcon className="w-4 h-4 text-p-primary" />
-                                        <span>{t({ de: 'Empfehlung zuweisen', en: 'Assign Upsell' })}</span>
-                                    </button>
-                                </div>
-                            </form>
-                        </motion.div>
+                            {/* Indication / Clinical Reason */}
+                            <div className="space-y-1">
+                                <label htmlFor={upsellReasonId} className="text-[10px] font-bold uppercase tracking-wider text-p-text/60 block">
+                                    {t({ de: 'Klinische Indikation / Empfehlungsgrund', en: 'Clinical Reason / Indication' })}
+                                </label>
+                                <input
+                                    id={upsellReasonId}
+                                    type="text"
+                                    value={customReason}
+                                    onChange={(e) => setCustomReason(e.target.value)}
+                                    placeholder={!isCustomMode 
+                                        ? UPSELL_CATALOG.find(u => u.id === selectedUpsellId)?.defaultReason[language] 
+                                        : t({ de: 'z.B. Zur Entlastung der Digitus IV Druckstelle', en: 'e.g. To relieve pressure on 4th toe' })
+                                    }
+                                    className="w-full bg-white border border-p-stone rounded-xl px-3 py-2 text-xs text-p-primary placeholder:text-p-text/40"
+                                />
+                                <span className="text-[10px] text-p-text/60 italic block">
+                                    {t({ 
+                                        de: 'Wird auf der Quittung und in den Behandlungsbefunden vermerkt.', 
+                                        en: 'Will appear on the invoice summary and clinical findings.' 
+                                    })}
+                                </span>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-p-stone/50">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveModal(null)}
+                                    className="px-4 py-2.5 rounded-xl border border-p-stone text-xs font-semibold text-p-text hover:text-p-primary hover:bg-p-surface transition-colors min-h-[40px]"
+                                >
+                                    {t({ de: 'Abbrechen', en: 'Cancel' })}
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="px-5 py-2.5 rounded-xl bg-p-accent text-p-primary hover:bg-p-accent/90 text-xs font-bold shadow-sm transition-all active:scale-95 flex items-center gap-1.5 min-h-[40px]"
+                                >
+                                    <SparklesIcon className="w-4 h-4 text-p-primary" aria-hidden="true" />
+                                    <span>{t({ de: 'Empfehlung zuweisen', en: 'Assign Upsell' })}</span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 )}
-            </AnimatePresence>
+            </ModalDialog>
         </>
     );
 };
